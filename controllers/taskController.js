@@ -17,12 +17,28 @@ const getTasks = (req, res) => {
 
 const createTaskWithCheck = async (req, res) => {
   const { title } = req.body;
-  const exist = await Task.findOne({ title });
-  if (exist) return res.status(400).json({ msg: "Task already exists" });
+  try {
+    const exist = await Task.findOne({ title });
+    if (exist) {
+      return res.status(400).json({
+        msg: "Task already exists"
+      });
+    }
 
-  const task = await Task.create({ title });
-  res.status(201).json({ msg: "Task Created", data: task });
+    const task = await Task.create({ title });
+    res.status(201).json({
+      msg: "Task Created",
+      data: task
+    });
+  } catch (error) {
+    res.status(400).json({
+      status: "fail",
+      message: error.message
+    })
+  }
 };
+
+
 
 module.exports = {
   createTask,

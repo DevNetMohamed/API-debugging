@@ -2,17 +2,26 @@ require("dotenv").config();
 const express = require("express");
 const mongoose = require("mongoose");
 const taskRoutes = require("./routes/taskRoutes");
-
+const PORT = process.env.PORT || 3000;
 const app = express();
 app.use(express.json());
 
 // DB Connection
-mongoose
-  .connect(process.env.DB_URL)
-  .then(() => console.log("MongoDB Connected"))
-  .catch((err) => console.log(err));
+async function dbConnection(){
+  try{
+    await mongoose.connect(process.env.DB_URL);
+    console.log("MongoDB Connected");
+  }catch(error){
+     console.log(error);
+  }
+}
+dbConnection();
+
 
 app.use("/api", taskRoutes);
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+
+
+app.listen(PORT, (req, res) => {
+  console.log(`the server is running in port ${PORT} `);
+});
